@@ -13,6 +13,8 @@ public interface MaterialMapper {
 
     String updateQuantity(MaterialVO materialVO);
 
+    MaterialVO useQuantity(Integer id);
+
     int updateProperty(MaterialVO materialVO);
 
     String deleteProperty(Long id);

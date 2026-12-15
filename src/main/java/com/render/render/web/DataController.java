@@ -75,6 +75,29 @@ public class DataController {
         return new ResponseEntity(jsonModel, HttpStatus.OK);
     }
 
+    //재고 1개 사용. 남은 수량은 서버가 계산한다.
+    @PutMapping(value="/useQuantity")
+    public ResponseEntity<JsonModel> useQuantity(@RequestParam("id") Integer id) throws Exception{
+        JsonModel jsonModel = new JsonModel();
+        MaterialVO used=materialService.useQuantity(id);
+        if(used==null){
+            MaterialVO current=materialService.selectMaterialProperty(id);
+            if(current==null){
+                jsonModel.setResultCode("404");
+                jsonModel.setResultMessage("해당 id의 품목이 없습니다.");
+                return new ResponseEntity<>(jsonModel,HttpStatus.NOT_FOUND);
+            }
+            jsonModel.setResultCode("409");
+            jsonModel.setResultMessage(current.getName()+"의 재고가 없습니다.");
+            return new ResponseEntity<>(jsonModel,HttpStatus.CONFLICT);
+        }
+        int remaining=Integer.parseInt(used.getQuantity());
+        jsonModel.setResultCode("200");
+        jsonModel.setResultMessage(used.getName()+" 1개를 사용했습니다. (재고 "+(remaining+1)+" → "+remaining+")");
+        log.info("useQuantity 완료: id={}, name={}, 남은 수량={}", id, used.getName(), remaining);
+        return new ResponseEntity<>(jsonModel, HttpStatus.OK);
+    }
+
     @PutMapping(value="/updateProperty")
     public ResponseEntity<JsonModel> updateProperty(@Valid @RequestBody MaterialVO materialVO) throws Exception{
         JsonModel jsonModel = new JsonModel();

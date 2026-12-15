@@ -19,6 +19,14 @@
         update dental_materials set quantity=#{quantity}::int4,update_at=now() where id=#{id} RETURNING name
     </select>
 
+    <!-- 동시에 요청해도 누락되지 않도록 DB에서 직접 1을 뺀다. 재고가 0이면 결과가 없다. -->
+    <select id="useQuantity" parameterType="java.lang.Integer" resultType="com.render.render.service.MaterialVO">
+        /*****************useQuantity 실행!!!******************/
+        update dental_materials set quantity=quantity-1,update_at=now()
+        where id=#{id} and quantity>0
+        RETURNING id, name, quantity
+    </select>
+
     <update id="updateProperty" parameterType="com.render.render.service.MaterialVO" >
         /*****************updateProperty 실행!!!******************/
         update dental_materials

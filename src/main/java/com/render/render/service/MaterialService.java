@@ -30,6 +30,12 @@ public class MaterialService {
         return materialMapper.updateQuantity(materialVO);
     }
 
+    //재고를 1개 사용한다. 품목이 없거나 재고가 0이면 null
+    @Transactional
+    public MaterialVO useQuantity(Integer id) {
+        return materialMapper.useQuantity(id);
+    }
+
     //품목의 속성을 update한다
     @Transactional
     public int updateProperty(MaterialVO materialVO) {
