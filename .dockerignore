@@ -1,0 +1,9 @@
+.git
+.gradle
+.idea
+build
+.env
+backups
+*.txt
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: morningcalm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD를 설정하세요}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?.env에 APP_DB_PASSWORD를 설정하세요}
+      TZ: Asia/Seoul
+      PGTZ: Asia/Seoul
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # 데이터 볼륨이 비어 있는 첫 실행 때만 실행된다
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      # 서버 안에서만 접속 가능. 다른 PC에서는 SSH 터널을 쓴다.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # TCP로 확인해야 초기화용 임시 서버를 준비 완료로 오인하지 않는다
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "morningcalm"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/morningcalm?currentSchema=mc
+      SPRING_DATASOURCE_USERNAME: render_app
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?.env에 APP_DB_PASSWORD를 설정하세요}
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:

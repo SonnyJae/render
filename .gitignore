@@ -35,3 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### 운영 데이터 / 비밀값 ###
+.env
+*백업*.txt
+backups/
